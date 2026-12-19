@@ -1,0 +1,16 @@
+export const TICK = 1 / 60;
+export const WIDTH = 1280;
+export const HEIGHT = 720;
+export const GRAVITY = 500;
+export const SNAIL_RADIUS = 10;
+export const HEALTH = 100;
+export const TEAM_SIZE = 3;
+export const TURN_SECONDS = 30;
+export const MOVE_LIMIT = 120;
+export const HOP_COST = 30;
+export const WATER_START = 680;
+export const WATER_STEP = 12;
+export const SUDDEN_DEATH_TURN = 40;
+export const MAX_WIND = 120;
+export const MAX_RESOLVE = 20;
+export const SAFE_FALL_SPEED = 320;

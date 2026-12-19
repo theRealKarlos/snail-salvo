@@ -6,3 +6,6 @@ playwright-report/
 package-lock.json
 .superpowers/
 .claude/
+.gitnexus/
+AGENTS.md
+CLAUDE.md
