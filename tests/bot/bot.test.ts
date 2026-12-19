@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'vitest';
+import { planShot } from '../../src/bot/bot';
+import { cloneMatch } from '../../src/sim/game';
+import { createMatch } from '../../src/sim/match';
+import { fillRect } from '../../src/sim/terrain';
+import type { MatchState, Team } from '../../src/sim/types';
+import { flatMatch } from '../helpers';
+import { finish, playTurn } from './helpers';
+
+const teamHealth = (state: MatchState, team: Team): number =>
+  state.snails.filter((s) => s.team === team).reduce((sum, s) => sum + s.health, 0);
+
+describe('bot', () => {
+  it('hits an enemy on open ground on hard without hurting itself', () => {
+    const state = flatMatch();
+    playTurn(state, 'hard');
+    expect(teamHealth(state, 'bot')).toBeLessThan(300);
+    expect(teamHealth(state, 'player')).toBe(300);
+  });
+
+  it('does not modify the match it plans for', () => {
+    const state = createMatch(3);
+    const before = cloneMatch(state);
+    finish(planShot(state, 'hard'));
+    expect(state).toEqual(before);
+  });
+
+  it('returns a finite plan when nothing can be hit', () => {
+    const state = flatMatch();
+    fillRect(state.terrain, 60, 400, 80, 89);
+    const plan = finish(planShot(state, 'normal'));
+    expect(Number.isFinite(plan.angle)).toBe(true);
+    expect(Number.isFinite(plan.power)).toBe(true);
+  });
+
+  it('plans within 2 seconds', () => {
+    const start = performance.now();
+    finish(planShot(createMatch(3), 'hard'));
+    expect(performance.now() - start).toBeLessThan(2000);
+  });
+});
