@@ -132,7 +132,8 @@ export function* planShot(
 
   const good = shortlist.filter((c) => c.score > 0).slice(0, settings.pickFrom);
   // The bot has its own random numbers, so planning never disturbs the match.
-  const rng = { rng: (state.turn * 7919 + state.activeId * 101 + 1) >>> 0 };
+  // Mix in state.rng (read-only) so jitter differs across matches that reach the same turn.
+  const rng = { rng: (state.turn * 7919 + state.activeId * 101 + state.rng + 1) >>> 0 };
   const pick = good[Math.floor(nextRandom(rng) * good.length)] ?? shortlist[0];
   if (!pick) return fallback(state);
   const jitter = (size: number): number => (nextRandom(rng) * 2 - 1) * size;

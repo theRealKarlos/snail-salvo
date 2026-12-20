@@ -45,6 +45,24 @@ describe('turn rules', () => {
     expect(order).toEqual([0, 1, 4, 3, 0, 5]);
   });
 
+  it('skips a snail that dies after lastPlayed has advanced past it', () => {
+    // Snail 2 dies during turn 4, after it has had its own turn. The order must run far
+    // enough to reach the point where snail 2 would have played again.
+    const state = flatMatch();
+    // Advance past snails 0, 1, and 2 so lastPlayed.player = 2.
+    skipTurn(state); // → 1
+    skipTurn(state); // → 2
+    skipTurn(state); // → 3 (now lastPlayed.player = 2)
+    snail(state, 2).alive = false;
+    const order = [state.activeId]; // [3]
+    for (let i = 0; i < 6; i++) {
+      skipTurn(state);
+      order.push(state.activeId);
+    }
+    // With snail 2 alive the last two entries would be 2, 3.
+    expect(order).toEqual([3, 4, 5, 0, 1, 4, 3]);
+  });
+
   it('rejects commands while resolving, including a second shot', () => {
     const state = flatMatch();
     expect(applyCommand(state, fire)).toBe(true);
