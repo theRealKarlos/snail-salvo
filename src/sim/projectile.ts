@@ -6,6 +6,8 @@ import { WEAPONS } from './weapons';
 const MUZZLE = 14;
 const SUBSTEP = 3;
 const OWNER_SAFE_TIME = 0.15;
+// Degrees either side of straight up.
+const SEED_FAN = [-50, -25, 0, 25, 50];
 
 export interface ProjectileStep {
   done: boolean;
@@ -36,7 +38,18 @@ export function spawnProjectile(
   };
 }
 
+export function burstSeeds(x: number, y: number, ownerId: number): Projectile[] {
+  const { speed } = WEAPONS.seed;
+  return SEED_FAN.map((degrees) => {
+    const lean = (degrees * Math.PI) / 180;
+    const vx = Math.sin(lean) * speed;
+    const vy = -Math.cos(lean) * speed;
+    return { weapon: 'seed', x, y, vx, vy, age: 0, ownerId };
+  });
+}
+
 function touchesSnail(state: MatchState, p: Projectile): boolean {
+  if (p.age <= WEAPONS[p.weapon].arm) return false;
   return state.snails.some(
     (s) =>
       s.alive &&

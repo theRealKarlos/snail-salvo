@@ -2,7 +2,9 @@ import type { RngState } from './rng';
 import type { Terrain } from './terrain';
 
 export type Team = 'player' | 'bot';
-export type WeaponId = 'mortar' | 'grenade' | 'shellShock';
+export type WeaponId = 'mortar' | 'grenade' | 'shellShock' | 'seedPod';
+// Anything that can be in the air. Seeds are thrown by a Seed Pod and cannot be fired.
+export type ProjectileKind = WeaponId | 'seed';
 export type Phase = 'aiming' | 'resolving' | 'over';
 
 export interface Snail {
@@ -18,7 +20,7 @@ export interface Snail {
 }
 
 export interface Projectile {
-  weapon: WeaponId;
+  weapon: ProjectileKind;
   x: number;
   y: number;
   vx: number;
@@ -41,6 +43,7 @@ export interface MatchState extends RngState {
   waterY: number;
   winner: Team | 'draw' | null;
   lastPlayed: Record<Team, number>;
+  pods: Record<Team, number>;
 }
 
 export type SimEvent =

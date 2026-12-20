@@ -8,7 +8,7 @@ import {
 } from './constants';
 import { explode } from './explosion';
 import { randomWind } from './match';
-import { spawnProjectile, stepProjectile } from './projectile';
+import { burstSeeds, spawnProjectile, stepProjectile } from './projectile';
 import { crawl, hop, stepSnail } from './snail';
 import type { MatchState, Projectile, SimEvent, Snail, Team, WeaponId } from './types';
 
@@ -34,6 +34,10 @@ export function applyCommand(state: MatchState, command: Command): boolean {
   if (command.type === 'crawl') return crawl(state, snail, command.dir);
   if (command.type === 'hop') return hop(state, snail, command.dir);
   if (!Number.isFinite(command.angle) || !Number.isFinite(command.power)) return false;
+  if (command.weapon === 'seedPod') {
+    if (state.pods[snail.team] <= 0) return false;
+    state.pods[snail.team] -= 1;
+  }
   const power = Math.min(1, Math.max(0, command.power));
   state.projectiles.push(spawnProjectile(snail, command.weapon, command.angle, power));
   startResolving(state);
@@ -54,7 +58,10 @@ function stepProjectiles(state: MatchState): SimEvent[] {
   for (const p of state.projectiles) {
     const { done, hit } = stepProjectile(state, p);
     if (!done) flying.push(p);
-    else if (hit) events.push(...explode(state, hit.x, hit.y, p.weapon));
+    else if (hit) {
+      events.push(...explode(state, hit.x, hit.y, p.weapon));
+      if (p.weapon === 'seedPod') flying.push(...burstSeeds(hit.x, hit.y, p.ownerId));
+    }
   }
   state.projectiles = flying;
   return events;

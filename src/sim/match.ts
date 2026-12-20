@@ -2,6 +2,7 @@ import {
   HEALTH,
   MAX_WIND,
   MOVE_LIMIT,
+  SEED_PODS,
   SNAIL_RADIUS,
   TEAM_SIZE,
   TURN_SECONDS,
@@ -63,5 +64,6 @@ export function createMatch(seed: number): MatchState {
     waterY: WATER_START,
     winner: null,
     lastPlayed: { player: 0, bot: -1 },
+    pods: { player: SEED_PODS, bot: SEED_PODS },
   };
 }

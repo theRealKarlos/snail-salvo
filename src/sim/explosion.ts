@@ -1,10 +1,15 @@
 import { SNAIL_RADIUS } from './constants';
 import { damageSnail } from './snail';
 import { carveCircle } from './terrain';
-import type { MatchState, SimEvent, WeaponId } from './types';
+import type { MatchState, ProjectileKind, SimEvent } from './types';
 import { WEAPONS } from './weapons';
 
-export function explode(state: MatchState, x: number, y: number, weapon: WeaponId): SimEvent[] {
+export function explode(
+  state: MatchState,
+  x: number,
+  y: number,
+  weapon: ProjectileKind,
+): SimEvent[] {
   const spec = WEAPONS[weapon];
   const events: SimEvent[] = [{ type: 'explosion', x, y, radius: spec.radius }];
   carveCircle(state.terrain, x, y, spec.radius);
