@@ -25,6 +25,12 @@ describe('bot', () => {
     expect(state).toEqual(before);
   });
 
+  it('aims differently when only the match random state differs', () => {
+    const state = createMatch(3);
+    const other = { ...cloneMatch(state), rng: state.rng + 1 };
+    expect(finish(planShot(other, 'hard'))).not.toEqual(finish(planShot(state, 'hard')));
+  });
+
   it('returns a finite plan when nothing can be hit', () => {
     const state = flatMatch();
     fillRect(state.terrain, 60, 400, 80, 89);
