@@ -60,3 +60,7 @@ so run `make precommit` before you push. If you cloned the repository when it us
 `git config --unset core.hooksPath` first.
 
 Add `?seed=123` to the address to replay the same landscape.
+
+## Licence
+
+Released under the [MIT Licence](LICENSE).
