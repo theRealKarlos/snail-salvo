@@ -99,6 +99,7 @@ export function createController(
       }
     },
     tick(input: InputState): void {
+      if (input.weapon === 'seedPod' && state.pods.player === 0) input.weapon = 'mortar';
       if (state.phase === 'aiming' && activeSnail(state).team === 'player') {
         playHuman(input);
       } else {

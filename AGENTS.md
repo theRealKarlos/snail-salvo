@@ -1,7 +1,7 @@
 <!-- gitnexus:start -->
 # GitNexus — Code Intelligence
 
-This project is indexed by GitNexus as **worms-clone** (410 symbols, 984 relationships, 30 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
+This project is indexed by GitNexus as **snail-salvo** (411 symbols, 986 relationships, 30 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
 
 > Index stale? Run `node .gitnexus/run.cjs analyze` from the project root — it auto-selects an available runner. No `.gitnexus/run.cjs` yet? `npx gitnexus analyze` (npm 11 crash → `npm i -g gitnexus`; #1939).
 
@@ -25,10 +25,10 @@ This project is indexed by GitNexus as **worms-clone** (410 symbols, 984 relatio
 
 | Resource | Use for |
 |----------|---------|
-| `gitnexus://repo/worms-clone/context` | Codebase overview, check index freshness |
-| `gitnexus://repo/worms-clone/clusters` | All functional areas |
-| `gitnexus://repo/worms-clone/processes` | All execution flows |
-| `gitnexus://repo/worms-clone/process/{name}` | Step-by-step execution trace |
+| `gitnexus://repo/snail-salvo/context` | Codebase overview, check index freshness |
+| `gitnexus://repo/snail-salvo/clusters` | All functional areas |
+| `gitnexus://repo/snail-salvo/processes` | All execution flows |
+| `gitnexus://repo/snail-salvo/process/{name}` | Step-by-step execution trace |
 
 ## CLI
 

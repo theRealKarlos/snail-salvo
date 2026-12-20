@@ -40,5 +40,6 @@ describe('input', () => {
       { type: 'keydown', key: '3' },
     );
     expect(state).toMatchObject({ facing: -1, hop: true, weapon: 'shellShock' });
+    expect(after({ type: 'keydown', key: '4' }).weapon).toBe('seedPod');
   });
 });

@@ -58,7 +58,7 @@ export function createUi(root: HTMLElement, handlers: UiHandlers): Ui {
     element(
       'p',
       'help',
-      'A / D or arrows: crawl. Space: hop. 1, 2, 3: weapon. Mouse: aim. Hold to charge, release to fire.',
+      'A / D or arrows: crawl. Space: hop. 1 to 4: weapon. Mouse: aim. Hold to charge, release to fire.',
     ),
   );
 
@@ -113,7 +113,13 @@ export function createUi(root: HTMLElement, handlers: UiHandlers): Ui {
       const arrows = (state.wind < 0 ? '<' : '>').repeat(strength);
       wind.textContent = `Wind ${arrows || 'calm'}`;
       note.textContent = state.turn >= SUDDEN_DEATH_TURN ? 'Sudden death: the water rises' : '';
-      weapons.forEach((node, i) => node.classList.toggle('selected', WEAPON_IDS[i] === weapon));
+      weapons.forEach((node, i) => {
+        const id = WEAPON_IDS[i];
+        node.classList.toggle('selected', id === weapon);
+        if (id !== 'seedPod') return;
+        node.textContent = `${i + 1}. ${WEAPONS[id].name} (${state.pods.player})`;
+        node.disabled = state.pods.player === 0;
+      });
     },
   };
 }

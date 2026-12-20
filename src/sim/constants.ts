@@ -14,3 +14,4 @@ export const SUDDEN_DEATH_TURN = 40;
 export const MAX_WIND = 120;
 export const MAX_RESOLVE = 20;
 export const SAFE_FALL_SPEED = 320;
+export const SEED_PODS = 2;

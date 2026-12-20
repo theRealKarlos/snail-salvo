@@ -79,6 +79,10 @@ canvas {
 .button:hover {
   background: #34467d;
 }
+.button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
 .button.selected {
   border-color: #ffe14d;
 }

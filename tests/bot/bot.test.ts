@@ -4,7 +4,7 @@ import { cloneMatch } from '../../src/sim/game';
 import { createMatch } from '../../src/sim/match';
 import { fillRect } from '../../src/sim/terrain';
 import type { MatchState, Team } from '../../src/sim/types';
-import { flatMatch } from '../helpers';
+import { flatMatch, snail } from '../helpers';
 import { finish, playTurn } from './helpers';
 
 const teamHealth = (state: MatchState, team: Team): number =>
@@ -37,6 +37,18 @@ describe('bot', () => {
     const plan = finish(planShot(state, 'normal'));
     expect(Number.isFinite(plan.angle)).toBe(true);
     expect(Number.isFinite(plan.power)).toBe(true);
+  });
+
+  it('never plans a Seed Pod when it has none left', () => {
+    const state = flatMatch();
+    state.pods.player = 0;
+    expect(finish(planShot(state, 'hard')).weapon).not.toBe('seedPod');
+  });
+
+  it('uses a Seed Pod on bunched enemies', () => {
+    const state = flatMatch();
+    [1, 3, 5].forEach((id, i) => Object.assign(snail(state, id), { x: 700 + i * 45 }));
+    expect(finish(planShot(state, 'hard')).weapon).toBe('seedPod');
   });
 
   it('plans within 2 seconds', () => {

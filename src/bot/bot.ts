@@ -21,6 +21,16 @@ interface Candidate extends BotPlan {
 const ANGLES = 36;
 const POWERS = [0.3, 0.45, 0.6, 0.8, 1];
 const RERUN = 20;
+const POD_RERUN = 10;
+// Seeds scatter, so a pod shot is judged across the aims the bot might really fire.
+const WOBBLE = 0.7;
+const WOBBLES = [
+  [0, 0],
+  [1, 1],
+  [1, -1],
+  [-1, 1],
+  [-1, -1],
+] as const;
 const KILL_BONUS = 60;
 
 const enemiesOf = (state: MatchState, me: Snail): Snail[] =>
@@ -106,10 +116,12 @@ export function* planShot(
 ): Generator<undefined, BotPlan, void> {
   const settings = DIFFICULTIES[difficulty];
   const candidates: Candidate[] = [];
+  const hasPods = state.pods[activeSnail(state).team] > 0;
+  const weapons = WEAPON_IDS.filter((id) => id !== 'seedPod' || hasPods);
   for (const walk of settings.walks) {
     const from = walked(state, walk);
     if (!from) continue;
-    for (const weapon of WEAPON_IDS) {
+    for (const weapon of weapons) {
       const powers = WEAPONS[weapon].reach === null ? POWERS : [1];
       for (let a = 0; a < ANGLES; a++) {
         for (const power of powers) {
@@ -123,10 +135,21 @@ export function* planShot(
   candidates.sort((a, b) => b.score - a.score);
   // Shell Shock is mostly about where it throws people, so the guess undervalues it.
   const shortRange = candidates.filter((c) => WEAPONS[c.weapon].reach !== null && c.score > 0);
-  const shortlist = [...new Set([...candidates.slice(0, RERUN), ...shortRange])];
+  // The burst says little about where the seeds land, so the best pods are played out too.
+  const pods = candidates.filter((c) => c.weapon === 'seedPod').slice(0, POD_RERUN);
+  const shortlist = [...new Set([...candidates.slice(0, RERUN), ...shortRange, ...pods])];
   for (const candidate of shortlist) {
-    candidate.score = outcome(candidate);
-    yield;
+    const wobbles = candidate.weapon === 'seedPod' ? WOBBLES : WOBBLES.slice(0, 1);
+    let total = 0;
+    for (const [da, dp] of wobbles) {
+      total += outcome({
+        ...candidate,
+        angle: candidate.angle + da * WOBBLE * settings.angleError,
+        power: Math.min(1, Math.max(0, candidate.power + dp * WOBBLE * settings.powerError)),
+      });
+      yield;
+    }
+    candidate.score = total / wobbles.length;
   }
   shortlist.sort((a, b) => b.score - a.score);
 
