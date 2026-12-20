@@ -10,3 +10,4 @@ package-lock.json
 AGENTS.md
 CLAUDE.md
 .secrets.baseline
+semantic-review/

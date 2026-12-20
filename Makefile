@@ -6,42 +6,49 @@
 # bare `bash` can resolve to WSL's bash.exe, which cannot run Windows Node shims.
 .DEFAULT_GOAL := help
 
+# On Windows, call npm.cmd: the plain npm script runs "env bash", which from PowerShell finds
+# WSL's bash.exe and fails with "No such file or directory".
+NPM := npm
+ifeq ($(OS),Windows_NT)
+NPM := npm.cmd
+endif
+
 help: ## List targets
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-13s %s\n", $$1, $$2}'
 
 setup: install hooks ## One-time setup: dependencies and Git hooks
 
 install: ## Install dependencies from the lockfile
-	npm ci
+	$(NPM) ci
 
 hooks: ## Install the pre-commit git hook
 	pre-commit install
 
 dev: ## Run the game with hot reload
-	npm run dev
+	$(NPM) run dev
 
 build: ## Production build into dist/
-	npm run build
+	$(NPM) run build
 
 fmt: ## Format with Prettier (rewrites files)
-	npm run format
+	$(NPM) run format
 
 fmt-check: ## Check formatting without rewriting
-	npm run format:check
+	$(NPM) run format:check
 
 oxlint-check: ## Run oxlint
-	npm run lint
+	$(NPM) run lint
 
 typecheck: ## Type-check
-	npm run typecheck
+	$(NPM) run typecheck
 
 lint: oxlint-check typecheck ## oxlint and type-check
 
 test: ## Run the unit tests
-	npm test
+	$(NPM) test
 
 e2e: ## Run the browser test (first: npx playwright install chromium)
-	npm run e2e
+	$(NPM) run e2e
 
 # The same checks CI runs, in read-only form.
 precommit: fmt-check lint test ## CI-parity checks: formatting, lint, types and tests
