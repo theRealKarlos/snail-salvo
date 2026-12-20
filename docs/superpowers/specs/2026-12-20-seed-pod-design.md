@@ -24,7 +24,7 @@ The fan is fixed, with no random numbers, so the same shot in the same condition
 
 - **Simulation:** a new weapon, seeds spawned when the pod bursts, and a Seed Pod count for each team. Firing with none left is refused.
 - **Player:** the weapon button shows the count and is disabled at zero. The selection then returns to Mortar.
-- **Bot:** considers the Seed Pod while it has one, and plays out its best Seed Pod shots in full, because the point of impact alone says little about where seeds land. It uses one when that scores best.
+- **Bot:** considers the Seed Pod while it has one, and plays out its best Seed Pod shots in full, because the point of impact alone says little about where seeds land. Seeds are sensitive to the aim, so each shot is scored as its average across the bot's likely aiming error. It uses one when that scores best.
 - **Look:** a green pod and small brown seeds, drawn in code.
 - **README:** controls and weapons tables.
 

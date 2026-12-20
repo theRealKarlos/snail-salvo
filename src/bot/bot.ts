@@ -22,10 +22,15 @@ const ANGLES = 36;
 const POWERS = [0.3, 0.45, 0.6, 0.8, 1];
 const RERUN = 20;
 const POD_RERUN = 10;
-// Seeds scatter, so a small change of aim matters far more than the search grid allows for.
-const POD_REFINE = 4;
-const ANGLE_NUDGES = [-0.06, -0.03, 0, 0.03, 0.06];
-const POWER_NUDGES = [-0.07, -0.035, 0, 0.035, 0.07];
+// Seeds scatter, so a pod shot is judged across the aims the bot might really fire.
+const WOBBLE = 0.7;
+const WOBBLES = [
+  [0, 0],
+  [1, 1],
+  [1, -1],
+  [-1, 1],
+  [-1, -1],
+] as const;
 const KILL_BONUS = 60;
 
 const enemiesOf = (state: MatchState, me: Snail): Snail[] =>
@@ -104,23 +109,6 @@ function fallback(state: MatchState): BotPlan {
   };
 }
 
-// Nearby aims for the most promising Seed Pod shots.
-function nudged(shortlist: Candidate[]): Candidate[] {
-  const best = shortlist
-    .filter((c) => c.weapon === 'seedPod')
-    .sort((a, b) => b.score - a.score)
-    .slice(0, POD_REFINE);
-  return best.flatMap((c) =>
-    ANGLE_NUDGES.flatMap((da) =>
-      POWER_NUDGES.filter((dp) => da !== 0 || dp !== 0).map((dp) => ({
-        ...c,
-        angle: c.angle + da,
-        power: Math.min(1, Math.max(0, c.power + dp)),
-      })),
-    ),
-  );
-}
-
 // Yields after each piece of work so the caller can spread planning over several frames.
 export function* planShot(
   state: MatchState,
@@ -151,13 +139,17 @@ export function* planShot(
   const pods = candidates.filter((c) => c.weapon === 'seedPod').slice(0, POD_RERUN);
   const shortlist = [...new Set([...candidates.slice(0, RERUN), ...shortRange, ...pods])];
   for (const candidate of shortlist) {
-    candidate.score = outcome(candidate);
-    yield;
-  }
-  for (const candidate of nudged(shortlist)) {
-    candidate.score = outcome(candidate);
-    shortlist.push(candidate);
-    yield;
+    const wobbles = candidate.weapon === 'seedPod' ? WOBBLES : WOBBLES.slice(0, 1);
+    let total = 0;
+    for (const [da, dp] of wobbles) {
+      total += outcome({
+        ...candidate,
+        angle: candidate.angle + da * WOBBLE * settings.angleError,
+        power: Math.min(1, Math.max(0, candidate.power + dp * WOBBLE * settings.powerError)),
+      });
+      yield;
+    }
+    candidate.score = total / wobbles.length;
   }
   shortlist.sort((a, b) => b.score - a.score);
 
