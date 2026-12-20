@@ -9,3 +9,4 @@ package-lock.json
 .gitnexus/
 AGENTS.md
 CLAUDE.md
+.secrets.baseline

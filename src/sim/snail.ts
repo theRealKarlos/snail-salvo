@@ -6,9 +6,12 @@ const CLIMB = 4;
 
 const onGround = (t: Terrain, x: number, y: number): boolean => isSolid(t, x, y + R + 1);
 
-// Head and flanks: what stops a snail moving sideways or upwards.
-const bumps = (t: Terrain, x: number, y: number): boolean =>
-  isSolid(t, x, y) || isSolid(t, x, y - R) || isSolid(t, x - R + 2, y) || isSolid(t, x + R - 2, y);
+// What stops a snail moving: its middle, its head and the flank facing the way it is going.
+// The trailing flank is ignored, or a snail standing on a slope could never leave it.
+const bumps = (t: Terrain, x: number, y: number, heading: number): boolean =>
+  isSolid(t, x, y) ||
+  isSolid(t, x, y - R) ||
+  (heading !== 0 && isSolid(t, x + Math.sign(heading) * (R - 2), y));
 
 export function damageSnail(snail: Snail, amount: number): SimEvent[] {
   if (!snail.alive) return [];
@@ -25,8 +28,8 @@ function fall(state: MatchState, snail: Snail): SimEvent[] {
   const parts = Math.ceil((Math.max(Math.abs(snail.vx), Math.abs(snail.vy)) * TICK) / 2) + 1;
   for (let i = 0; i < parts; i++) {
     const nx = snail.x + (snail.vx * TICK) / parts;
-    if (bumps(t, nx, snail.y)) snail.vx = 0;
-    else snail.x = nx;
+    // Speed is kept while blocked, so a hop carries on once it has cleared the lip.
+    if (!bumps(t, nx, snail.y, snail.vx)) snail.x = nx;
 
     const ny = snail.y + (snail.vy * TICK) / parts;
     if (snail.vy > 0 && onGround(t, snail.x, ny)) {
@@ -60,7 +63,7 @@ export function crawl(state: MatchState, snail: Snail, dir: -1 | 1): boolean {
   const x = snail.x + dir;
   let y = snail.y;
   while (isSolid(t, x, y + R) && snail.y - y < CLIMB) y -= 1;
-  if (isSolid(t, x, y + R) || bumps(t, x, y)) return false;
+  if (isSolid(t, x, y + R) || bumps(t, x, y, dir)) return false;
   // Follow gentle downward slopes; anything steeper becomes a fall.
   let drop = 0;
   while (drop < CLIMB && !onGround(t, x, y + drop)) drop += 1;

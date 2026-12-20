@@ -22,6 +22,19 @@ describe('controller', () => {
     expect(input).toMatchObject({ released: false, charge: 0 });
   });
 
+  it('ignores an accidental click instead of dropping the shot on the shooter', () => {
+    const controller = createController(1, 'easy', () => {});
+    controller.tick(ready({ released: true, charge: 0.02 }));
+    expect(controller.state.phase).toBe('aiming');
+    expect(controller.state.projectiles).toHaveLength(0);
+  });
+
+  it('fires Shell Shock on a click, as it needs no charge', () => {
+    const controller = createController(1, 'easy', () => {});
+    controller.tick(ready({ released: true, charge: 0, weapon: 'shellShock' }));
+    expect(controller.state.projectiles).toHaveLength(1);
+  });
+
   it('ignores player input on the bot turn', () => {
     const controller = createController(1, 'easy', () => {});
     toBotTurn(controller);

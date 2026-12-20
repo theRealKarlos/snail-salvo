@@ -48,4 +48,15 @@ Open the address that Vite prints (normally http://localhost:5173).
 | `npm run e2e`   | Browser test (first: `npx playwright install chromium`) |
 | `npm run build` | Production build into `dist/`                           |
 
+To contribute, run the setup once. You need Python and make for this.
+
+```sh
+pip install pre-commit
+make setup
+```
+
+The hooks lint, format, type-check and scan for secrets on each commit. They do not run the tests,
+so run `make precommit` before you push. If you cloned the repository when it used Husky, run
+`git config --unset core.hooksPath` first.
+
 Add `?seed=123` to the address to replay the same landscape.

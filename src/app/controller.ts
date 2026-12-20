@@ -5,9 +5,12 @@ import { TICK } from '../sim/constants';
 import { activeSnail, applyCommand, cloneMatch, step } from '../sim/game';
 import { createMatch } from '../sim/match';
 import type { MatchState, SimEvent, WeaponId } from '../sim/types';
+import { WEAPONS } from '../sim/weapons';
 
 const PLAN_BUDGET_MS = 8;
 const SHOW_AIM_SECONDS = 0.8;
+// Less charge than this (0.15 s) is a stray click, which would drop the shot at the snail's feet.
+const MIN_CHARGE = 0.1;
 
 export interface AimView {
   aim: number;
@@ -75,7 +78,9 @@ export function createController(
     if (input.hop) applyCommand(state, { type: 'hop', dir: input.facing });
     if (input.released) {
       const { weapon, charge } = input;
-      applyCommand(state, { type: 'fire', weapon, angle: aimAt(input), power: charge });
+      if (charge >= MIN_CHARGE || WEAPONS[weapon].reach !== null) {
+        applyCommand(state, { type: 'fire', weapon, angle: aimAt(input), power: charge });
+      }
       input.charge = 0;
     }
     input.hop = false;

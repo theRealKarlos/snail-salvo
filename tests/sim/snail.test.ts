@@ -2,10 +2,65 @@ import { describe, expect, it } from 'vitest';
 import { MOVE_LIMIT, SNAIL_RADIUS } from '../../src/sim/constants';
 import { createMatch } from '../../src/sim/match';
 import { crawl, hop, stepSnail } from '../../src/sim/snail';
-import { carveCircle, fillRect, isSolid } from '../../src/sim/terrain';
+import { carveCircle, fillRect, isSolid, surfaceY } from '../../src/sim/terrain';
+import type { MatchState, Snail } from '../../src/sim/types';
 import { flatMatch, REST_Y, run, snail } from '../helpers';
 
+// The direction in which the ground under a snail falls away.
+const downhill = (state: MatchState, s: Snail): -1 | 1 =>
+  (surfaceY(state.terrain, s.x + 8) ?? 720) >= (surfaceY(state.terrain, s.x - 8) ?? 720) ? 1 : -1;
+
 describe('snails', () => {
+  it('can crawl downhill from every spawn point', () => {
+    const stuck: string[] = [];
+    for (let seed = 1; seed <= 50; seed++) {
+      const state = createMatch(seed);
+      for (const s of state.snails) {
+        const dir = downhill(state, s);
+        const start = s.x;
+        for (let i = 0; i < 40; i++) {
+          crawl(state, s, dir);
+          stepSnail(state, s);
+        }
+        state.moveLeft = MOVE_LIMIT;
+        if (Math.abs(s.x - start) < 10) stuck.push(`seed ${seed} snail ${s.id}`);
+      }
+    }
+    expect(stuck).toEqual([]);
+  });
+
+  it('moves sideways when hopping downhill from every spawn point', () => {
+    const stuck: string[] = [];
+    for (let seed = 1; seed <= 50; seed++) {
+      const state = createMatch(seed);
+      for (const s of state.snails) {
+        const start = s.x;
+        state.moveLeft = MOVE_LIMIT;
+        hop(state, s, downhill(state, s));
+        run(state, 120, (m) => stepSnail(m, s));
+        if (Math.abs(s.x - start) < 10) stuck.push(`seed ${seed} snail ${s.id}`);
+      }
+    }
+    expect(stuck).toEqual([]);
+  });
+
+  it('can get out of a crater by crawling to the side and hopping', () => {
+    for (const radius of [30, 40, 45]) {
+      const state = flatMatch();
+      const s0 = snail(state, 0);
+      carveCircle(state.terrain, 100, 500, radius);
+      run(state, 60, (m) => stepSnail(m, s0));
+      for (let i = 0; i < 60; i++) {
+        crawl(state, s0, 1);
+        stepSnail(state, s0);
+      }
+      state.moveLeft = MOVE_LIMIT;
+      if (s0.y !== REST_Y) hop(state, s0, 1);
+      run(state, 120, (m) => stepSnail(m, s0));
+      expect(s0.y, `radius ${radius}`).toBe(REST_Y);
+    }
+  });
+
   it('spawns six grounded, separated snails on any seed', () => {
     for (let seed = 1; seed <= 50; seed++) {
       const { snails, terrain } = createMatch(seed);

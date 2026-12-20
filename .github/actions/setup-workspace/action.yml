@@ -1,0 +1,15 @@
+# Installs the same toolchain a developer gets from `make setup`: the Node version in .nvmrc
+# and the lockfile's dependencies.
+name: Set up workspace
+description: Node from .nvmrc, install from the lockfile
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0  # pragma: allowlist secret
+      with:
+        node-version-file: .nvmrc
+        cache: npm
+
+    - name: Install dependencies
+      shell: bash
+      run: make install

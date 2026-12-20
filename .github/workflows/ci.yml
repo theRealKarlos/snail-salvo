@@ -1,0 +1,84 @@
+# Merge gates. Every job calls the Makefile target a developer runs locally, so a green
+# `make precommit` and `make hooks-run` means a green CI run.
+# Branch protection on main should require every job here by its `name:`.
+# Actions are pinned to commit SHAs (version in the trailing comment).
+name: CI
+
+# No paths filter: a required check that never triggers blocks nothing.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  hooks:
+    name: Pre-commit hooks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # These need the Node workspace; the Format, Lint and Type check jobs run them via make.
+      SKIP: oxlint,prettier,typecheck
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1  # pragma: allowlist secret
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0  # pragma: allowlist secret
+        with:
+          python-version: '3.13'
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0  # pragma: allowlist secret
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
+      - run: pip install pre-commit==4.6.2
+      - run: make hooks-run
+
+  format:
+    name: Format
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1  # pragma: allowlist secret
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-workspace
+      - run: make fmt-check
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1  # pragma: allowlist secret
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-workspace
+      - run: make oxlint-check
+
+  typecheck:
+    name: Type check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1  # pragma: allowlist secret
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-workspace
+      - run: make typecheck
+
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1  # pragma: allowlist secret
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-workspace
+      - run: make test

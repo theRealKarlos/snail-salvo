@@ -5,3 +5,7 @@ test-results/
 playwright-report/
 .superpowers/
 .claude/
+.env*
+!.env.example
+.gitnexus/
+*.log
