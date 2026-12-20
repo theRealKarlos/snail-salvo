@@ -21,6 +21,11 @@ interface Candidate extends BotPlan {
 const ANGLES = 36;
 const POWERS = [0.3, 0.45, 0.6, 0.8, 1];
 const RERUN = 20;
+const POD_RERUN = 10;
+// Seeds scatter, so a small change of aim matters far more than the search grid allows for.
+const POD_REFINE = 4;
+const ANGLE_NUDGES = [-0.06, -0.03, 0, 0.03, 0.06];
+const POWER_NUDGES = [-0.07, -0.035, 0, 0.035, 0.07];
 const KILL_BONUS = 60;
 
 const enemiesOf = (state: MatchState, me: Snail): Snail[] =>
@@ -99,6 +104,23 @@ function fallback(state: MatchState): BotPlan {
   };
 }
 
+// Nearby aims for the most promising Seed Pod shots.
+function nudged(shortlist: Candidate[]): Candidate[] {
+  const best = shortlist
+    .filter((c) => c.weapon === 'seedPod')
+    .sort((a, b) => b.score - a.score)
+    .slice(0, POD_REFINE);
+  return best.flatMap((c) =>
+    ANGLE_NUDGES.flatMap((da) =>
+      POWER_NUDGES.filter((dp) => da !== 0 || dp !== 0).map((dp) => ({
+        ...c,
+        angle: c.angle + da,
+        power: Math.min(1, Math.max(0, c.power + dp)),
+      })),
+    ),
+  );
+}
+
 // Yields after each piece of work so the caller can spread planning over several frames.
 export function* planShot(
   state: MatchState,
@@ -106,10 +128,12 @@ export function* planShot(
 ): Generator<undefined, BotPlan, void> {
   const settings = DIFFICULTIES[difficulty];
   const candidates: Candidate[] = [];
+  const hasPods = state.pods[activeSnail(state).team] > 0;
+  const weapons = WEAPON_IDS.filter((id) => id !== 'seedPod' || hasPods);
   for (const walk of settings.walks) {
     const from = walked(state, walk);
     if (!from) continue;
-    for (const weapon of WEAPON_IDS) {
+    for (const weapon of weapons) {
       const powers = WEAPONS[weapon].reach === null ? POWERS : [1];
       for (let a = 0; a < ANGLES; a++) {
         for (const power of powers) {
@@ -123,9 +147,16 @@ export function* planShot(
   candidates.sort((a, b) => b.score - a.score);
   // Shell Shock is mostly about where it throws people, so the guess undervalues it.
   const shortRange = candidates.filter((c) => WEAPONS[c.weapon].reach !== null && c.score > 0);
-  const shortlist = [...new Set([...candidates.slice(0, RERUN), ...shortRange])];
+  // The burst says little about where the seeds land, so the best pods are played out too.
+  const pods = candidates.filter((c) => c.weapon === 'seedPod').slice(0, POD_RERUN);
+  const shortlist = [...new Set([...candidates.slice(0, RERUN), ...shortRange, ...pods])];
   for (const candidate of shortlist) {
     candidate.score = outcome(candidate);
+    yield;
+  }
+  for (const candidate of nudged(shortlist)) {
+    candidate.score = outcome(candidate);
+    shortlist.push(candidate);
     yield;
   }
   shortlist.sort((a, b) => b.score - a.score);
