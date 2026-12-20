@@ -2,9 +2,17 @@ import type { AimView } from '../app/controller';
 import { HEIGHT, SNAIL_RADIUS, WIDTH } from '../sim/constants';
 import { activeSnail } from '../sim/game';
 import type { Terrain } from '../sim/terrain';
-import type { MatchState, SimEvent, Snail, Team } from '../sim/types';
+import type { MatchState, ProjectileKind, SimEvent, Snail, Team } from '../sim/types';
 
 export const TEAM_COLOUR: Record<Team, string> = { player: '#2ec4b6', bot: '#ff7b39' };
+
+const SHOT_LOOK: Record<ProjectileKind, { colour: string; radius: number }> = {
+  mortar: { colour: '#222222', radius: 5 },
+  grenade: { colour: '#2d6a4f', radius: 5 },
+  shellShock: { colour: '#222222', radius: 5 },
+  seedPod: { colour: '#80b918', radius: 7 },
+  seed: { colour: '#7f4f24', radius: 3 },
+};
 
 interface Blast {
   x: number;
@@ -167,7 +175,8 @@ export function createRenderer(ctx: CanvasRenderingContext2D): Renderer {
       }
 
       for (const p of state.projectiles) {
-        circle(ctx, p.x, p.y, 5, p.weapon === 'grenade' ? '#2d6a4f' : '#222222');
+        const look = SHOT_LOOK[p.weapon];
+        circle(ctx, p.x, p.y, look.radius, look.colour);
         circle(ctx, p.x - 1.5, p.y - 1.5, 1.5, '#ffd166');
       }
 

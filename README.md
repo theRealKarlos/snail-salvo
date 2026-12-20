@@ -20,7 +20,7 @@ Open the address that Vite prints (normally http://localhost:5173).
 | ------------- | ----------------------------------------------------- |
 | Crawl         | A and D, or the left and right arrows                 |
 | Hop           | Space, in the direction you last pressed              |
-| Choose weapon | 1, 2, 3 or click                                      |
+| Choose weapon | 1, 2, 3, 4 or click                                   |
 | Aim           | Mouse                                                 |
 | Fire          | Hold the left mouse button to charge, release to fire |
 
@@ -34,11 +34,12 @@ Open the address that Vite prints (normally http://localhost:5173).
 
 ## Weapons
 
-| Weapon      | Behaviour                                            |
-| ----------- | ---------------------------------------------------- |
-| Mortar      | Pushed by the wind, explodes on impact               |
-| Grenade     | Ignores the wind, bounces, explodes after 3 s        |
-| Shell Shock | Short reach, little damage, throws snails a long way |
+| Weapon      | Behaviour                                                           |
+| ----------- | ------------------------------------------------------------------- |
+| Mortar      | Pushed by the wind, explodes on impact                              |
+| Grenade     | Ignores the wind, bounces, explodes after 3 s                       |
+| Shell Shock | Short reach, little damage, throws snails a long way                |
+| Seed Pod    | Bounces like the grenade, bursts after 3 s into 5 seeds; 2 per team |
 
 ## Development
 

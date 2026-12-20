@@ -35,6 +35,15 @@ describe('controller', () => {
     expect(controller.state.projectiles).toHaveLength(1);
   });
 
+  it('falls back to the Mortar when no Seed Pods are left', () => {
+    const controller = createController(1, 'easy', () => {});
+    controller.state.pods.player = 0;
+    const input = ready({ released: true, charge: 0.5, weapon: 'seedPod' });
+    controller.tick(input);
+    expect(input.weapon).toBe('mortar');
+    expect(controller.state.projectiles[0]?.weapon).toBe('mortar');
+  });
+
   it('ignores player input on the bot turn', () => {
     const controller = createController(1, 'easy', () => {});
     toBotTurn(controller);
